@@ -8,6 +8,8 @@ const app = express();
 const HOST = '127.0.0.1'; // the Android emulator reaches this address as 10.0.2.2
 const PORT = 3000;
 const DATA_FILE = path.join(__dirname, 'data.json');
+const MAX_PRICE = 10000000; // highest price of one item
+const MAX_BUDGET = 1000000000;
 const CATEGORIES = ['Food', 'Drinks', 'Transport', 'Groceries', 'Shopping', 'Other'];
 
 // ---------- Data storage (one JSON file) ----------
@@ -35,7 +37,7 @@ function fail(res, status, error) {
 }
 
 // ---------- Small helpers ----------
-const isMonth = (s) => /^\d{4}-\d{2}$/.test(s); // "2026-12"
+const isMonth = (s) => typeof s === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(s); // "2026-12", month 01 to 12
 
 // "2026-12-04". JavaScript turns 2026-02-31 into 2026-03-03, so a date is real only if it stays the same.
 function isDate(s) {
@@ -45,6 +47,12 @@ function isDate(s) {
 }
 
 const round2 = (n) => Math.round(n * 100) / 100; // avoid 0.1 + 0.2 = 0.30000000000000004
+
+// Accept a number or a text like "1000" (Android sends the budget as text). Anything else, like null, gives NaN.
+function toNumber(x) {
+  const isText = typeof x === 'string' && x.trim() !== '';
+  return typeof x === 'number' || isText ? Number(x) : NaN;
+}
 
 // Hide the owner id: the client only sees { id, store, category, date, items, total }.
 function toPublic(expense) {
@@ -80,14 +88,15 @@ function checkExpense(body) {
   if (!Array.isArray(body.items) || body.items.length === 0) return 'add at least one item';
   for (const item of body.items) {
     if (typeof item?.name !== 'string' || !item.name.trim()) return 'every item needs a name';
-    if (!(Number(item.price) > 0)) return 'every item needs a price above 0';
+    const price = round2(toNumber(item.price));
+    if (!(price > 0 && price <= MAX_PRICE)) return 'every item needs a price from 0.01 to 10,000,000';
   }
   return null;
 }
 
 // Pick the fields we store. The server calculates the total, so a client can never send a wrong one.
 function readExpense(body) {
-  const items = body.items.map((item) => ({ name: item.name.trim(), price: Number(item.price) }));
+  const items = body.items.map((item) => ({ name: item.name.trim(), price: round2(toNumber(item.price)) }));
   return { store: body.store.trim(), category: body.category, date: body.date, items, total: sum(items, 'price') };
 }
 
@@ -197,8 +206,9 @@ app.get('/api/budget', auth, (req, res) => {
 app.put('/api/budget', auth, (req, res) => {
   const { month, amount } = req.body || {};
   if (!isMonth(month)) return fail(res, 400, 'month must be YYYY-MM');
-  if (amount === undefined || amount === '' || !(Number(amount) >= 0))
-    return fail(res, 400, 'amount must be a number 0 or more');
+  const newBudget = toNumber(amount);
+  if (!(newBudget >= 0 && newBudget <= MAX_BUDGET))
+    return fail(res, 400, 'budget must be a number from 0 to 1,000,000,000');
 
   // Update this month's budget if it exists, otherwise add a new one.
   let b = db.budgets.find((b) => b.userId === req.userId && b.month === month);
@@ -206,7 +216,7 @@ app.put('/api/budget', auth, (req, res) => {
     b = { userId: req.userId, month, amount: 0 };
     db.budgets.push(b);
   }
-  b.amount = Number(amount);
+  b.amount = newBudget;
   save();
   ok(res, { month, budget: b.amount });
 });
