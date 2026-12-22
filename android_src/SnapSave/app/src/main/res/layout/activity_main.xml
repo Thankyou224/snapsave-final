@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The one screen: loginBox before login, appBox after login (same idea as index.html) -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Shown while the server cannot be reached -->
+        <TextView
+            android:id="@+id/offlineText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingVertical="8dp"
+            android:text="Cannot reach the server. Is it running on this PC?"
+            android:textColor="#A13A26"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <!-- 1. Login -->
+        <LinearLayout
+            android:id="@+id/loginBox"
+            style="@style/Card">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="SnapSave"
+                android:textColor="@color/dark"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/username"
+                style="@style/Field"
+                android:hint="Username"
+                android:inputType="textNoSuggestions" />
+
+            <EditText
+                android:id="@+id/password"
+                style="@style/Field"
+                android:hint="Password"
+                android:inputType="textPassword" />
+
+            <Button
+                android:id="@+id/loginBtn"
+                style="@style/MainButton"
+                android:text="Log in" />
+
+            <Button
+                android:id="@+id/registerBtn"
+                style="@style/Link"
+                android:layout_gravity="center"
+                android:text="Create account" />
+        </LinearLayout>
+
+        <!-- 2. Main app -->
+        <LinearLayout
+            android:id="@+id/appBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="SnapSave"
+                    android:textColor="@color/dark"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/logoutBtn"
+                    style="@style/Pill"
+                    android:layout_marginEnd="0dp"
+                    android:text="Log out" />
+            </LinearLayout>
+
+            <!-- This month -->
+            <LinearLayout
+                style="@style/Card"
+                android:background="@drawable/card_dark">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        style="@style/Heading"
+                        android:text="THIS MONTH"
+                        android:textColor="@color/gold" />
+
+                    <!-- Tap to pick another month -->
+                    <Button
+                        android:id="@+id/monthText"
+                        style="@style/Link"
+                        android:layout_marginEnd="-6dp"
+                        android:textColor="@color/light_gray"
+                        android:textSize="16sp"
+                        android:textStyle="normal" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/spent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="10dp"
+                    android:textColor="@color/white"
+                    android:textSize="42sp"
+                    android:textStyle="bold" />
+
+                <ProgressBar
+                    android:id="@+id/budgetBar"
+                    style="@android:style/Widget.Material.ProgressBar.Horizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="7dp"
+                    android:progressDrawable="@drawable/bar" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:id="@+id/budgetText"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textColor="@color/light_gray"
+                        android:textSize="16sp" />
+
+                    <Button
+                        android:id="@+id/budgetBtn"
+                        style="@style/Link"
+                        android:layout_marginEnd="-6dp"
+                        android:text="Set budget"
+                        android:textColor="@color/gold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Add / edit expense -->
+            <LinearLayout style="@style/Card">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:id="@+id/formTitle"
+                        style="@style/Heading" />
+
+                    <Button
+                        android:id="@+id/dateBtn"
+                        style="@style/Pill"
+                        android:layout_marginEnd="0dp" />
+                </LinearLayout>
+
+                <EditText
+                    android:id="@+id/store"
+                    style="@style/Field"
+                    android:hint="Store"
+                    android:inputType="text" />
+
+                <!-- Item rows are added by addItemRow() -->
+                <LinearLayout
+                    android:id="@+id/items"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <Button
+                    android:id="@+id/addItemBtn"
+                    style="@style/Link"
+                    android:text="+ Add item" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp">
+
+                    <Button
+                        android:id="@+id/food"
+                        style="@style/Pill"
+                        android:text="Food" />
+
+                    <Button
+                        android:id="@+id/drinks"
+                        style="@style/Pill"
+                        android:text="Drinks" />
+
+                    <Button
+                        android:id="@+id/transport"
+                        style="@style/Pill"
+                        android:text="Transport" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp">
+
+                    <Button
+                        android:id="@+id/groceries"
+                        style="@style/Pill"
+                        android:text="Groceries" />
+
+                    <Button
+                        android:id="@+id/shopping"
+                        style="@style/Pill"
+                        android:text="Shopping" />
+
+                    <Button
+                        android:id="@+id/other"
+                        style="@style/Pill"
+                        android:text="Other" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/saveBtn"
+                    style="@style/MainButton" />
+
+                <Button
+                    android:id="@+id/cancelBtn"
+                    style="@style/Link"
+                    android:layout_gravity="center"
+                    android:text="Cancel"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- Expense list -->
+            <LinearLayout style="@style/Card">
+
+                <TextView
+                    style="@style/Heading"
+                    android:layout_width="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    android:layout_weight="0"
+                    android:text="EXPENSES" />
+
+                <TextView
+                    android:id="@+id/emptyText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="No expenses this month yet"
+                    android:textColor="@color/gray"
+                    android:textSize="16sp" />
+
+                <LinearLayout
+                    android:id="@+id/expenseRows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

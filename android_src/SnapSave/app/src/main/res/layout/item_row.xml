@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One item in the form: name + price + remove button -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:baselineAligned="false">
+
+    <EditText
+        android:id="@+id/name"
+        style="@style/Field"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:hint="Item"
+        android:inputType="text" />
+
+    <EditText
+        android:id="@+id/price"
+        style="@style/Field"
+        android:layout_width="90dp"
+        android:layout_marginStart="10dp"
+        android:hint="Price"
+        android:inputType="numberDecimal" />
+
+    <Button
+        android:id="@+id/removeBtn"
+        style="@style/Link"
+        android:layout_width="40dp"
+        android:layout_height="54dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="-12dp"
+        android:contentDescription="Remove item"
+        android:text="✕" />
+</LinearLayout>
