@@ -286,7 +286,7 @@ function checkBudgetAlert(before, { spent, budget }) {
   const text = `You spent ${spent} of ${budget} NTD.`;
   if (before <= budget && spent > budget) {
     window.electronAPI.notifyBudget('SnapSave: over budget!', text);
-  } else if (before * 100 < budget * 80 && spent * 100 >= budget * 80) {
+  } else if (Math.round(before * 100) < Math.round(budget * 80) && Math.round(spent * 100) >= Math.round(budget * 80)) {
     window.electronAPI.notifyBudget('SnapSave: 80% of budget used', text);
   }
 }

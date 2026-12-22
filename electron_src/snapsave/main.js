@@ -11,7 +11,10 @@ function createWindow() {
   const win = new BrowserWindow({
     width: 1000,
     height: 800,
-    webPreferences: { preload: path.join(__dirname, 'preload.js') }, // gives the page window.electronAPI
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'), // gives the page window.electronAPI
+      backgroundThrottling: false, // keep the 2-second refresh running when another window covers this one
+    },
   });
   loadApp(win);
 }
