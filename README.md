@@ -104,7 +104,7 @@ cd server_src
 bash test-api.sh
 ```
 
-It checks every endpoint and prints 18 `PASS` lines. It adds one test user to `data.json`.
+It checks every endpoint and prints 25 `PASS` lines. It adds one test user to `data.json`.
 
 ### If something does not work
 

@@ -4,7 +4,7 @@ Contents: [1. Architecture](#1-architecture) · [2. Functional requirements](#2-
 
 ## 1. Architecture
 
-SnapSave is a client-server system. The server owns all data. The clients keep no expense data on disk; they ask the server for it over HTTP and get JSON back.
+SnapSave is a client-server system. The server owns all data. The clients ask the server for it over HTTP, get JSON back, and do not store it on disk. The only exception is Electron: it saves an action log and the CSV files that the user exports.
 
 ```mermaid
 flowchart LR
@@ -88,7 +88,7 @@ Base URL: `http://127.0.0.1:3000` (from the Android emulator: `http://10.0.2.2:3
 | 7 | `PUT /api/expenses/:id` | body: same as 6, all fields | 200: the changed expense |
 | 8 | `DELETE /api/expenses/:id` | | 200: `{ deletedId }` |
 | 9 | `GET /api/budget` | query: `month` (YYYY-MM) | 200: `{ month, budget, spent, remaining, percentUsed }` |
-| 10 | `PUT /api/budget` | body: `month` (YYYY-MM), `amount` (0 or more) | 200: `{ month, budget }` |
+| 10 | `PUT /api/budget` | body: `month` (YYYY-MM), `amount` (0 to 1,000,000,000) | 200: `{ month, budget }` |
 
 The server also serves the web page: `GET /` and `GET /app.js`.
 
@@ -100,7 +100,7 @@ The server also serves the web page: `GET /` and `GET /app.js`.
 | `store` | string | Required |
 | `category` | string | One of the six categories |
 | `date` | string | YYYY-MM-DD |
-| `items` | array of `{ name, price }` | At least one. `name` is required, `price` is above 0 |
+| `items` | array of `{ name, price }` | At least one. `name` is required, `price` is rounded to 2 decimals and must be from 0.01 to 10,000,000 |
 | `total` | number | Calculated by the server. If a client sends it, it is ignored |
 
 ### 3.4 Example: add an expense

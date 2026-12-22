@@ -26,14 +26,21 @@ check "6. add, server totals"  201 '"total":60'   POST /expenses "$(expense '[{"
 ID=$(echo "$OUT" | sed 's/.*"id":\([0-9]*\).*/\1/')
 check "6. no items"            400 "item"         POST /expenses "$(expense '[]')"
 check "6. negative price"      400 "price"        POST /expenses "$(expense '[{"name":"Tea","price":-5}]')"
+check "6. price too big"       400 "price"        POST /expenses "$(expense '[{"name":"Tea","price":1e307}]')"
+check "6. price rounds to 0"   400 "price"        POST /expenses "$(expense '[{"name":"Tea","price":0.001}]')"
 check "6. date not real"       400 "date"         POST /expenses "{\"store\":\"7-Eleven\",\"category\":\"Food\",\"date\":\"2026-02-31\",\"items\":[{\"name\":\"Tea\",\"price\":5}]}"
 check "4. list month"          200 "Rice ball"    GET "/expenses?month=$MONTH"
 check "4. list by category"    200 '"data":[]'    GET "/expenses?month=$MONTH&category=Drinks"
+check "4. month 13"            400 "month"        GET "/expenses?month=2026-13"
 check "5. get one"             200 "7-Eleven"     GET /expenses/$ID
 check "5. get missing"         404 "not found"    GET /expenses/99999999
 check "7. edit, new total"     200 '"total":0.3'  PUT /expenses/$ID "$(expense '[{"name":"A","price":0.1},{"name":"B","price":0.2}]')"
+check "10. budget as text"     200 "2000"         PUT /budget "{\"month\":\"$MONTH\",\"amount\":\"2000\"}"
+check "10. budget too big"     400 "budget"       PUT /budget "{\"month\":\"$MONTH\",\"amount\":1000000001}"
+check "10. budget null"        400 "budget"       PUT /budget "{\"month\":\"$MONTH\",\"amount\":null}"
 check "10. set budget"         200 "1000"         PUT /budget "{\"month\":\"$MONTH\",\"amount\":1000}"
 check "9. budget"              200 '"spent":0.3'  GET "/budget?month=$MONTH"
+check "9. month 13"            400 "month"        GET "/budget?month=2026-13"
 check "8. delete"              200 "deletedId"    DELETE /expenses/$ID
 check "3. logout"              200 "logged out"   POST /auth/logout
 check "after logout"           401 "Not logged"   GET /expenses

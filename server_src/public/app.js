@@ -8,6 +8,7 @@ let editingId = null; // id of the expense being edited, null = adding a new one
 let currentExpenses = []; // expenses shown for the selected month (used by Export CSV)
 let currentBudget = null; // last budget info, used to see if a new expense crosses 80% / 100%
 let lastData = ''; // last data drawn on the page, so we only redraw when something changed
+const OLD_ANSWER = new Error('old answer'); // thrown when an answer arrives after a logout, and then ignored
 let offline = false; // true while the 2-second refresh cannot reach the server
 
 const isElectron = !!window.electronAPI; // preload.js creates window.electronAPI only in Electron
@@ -16,6 +17,7 @@ const $ = (id) => document.getElementById(id);
 // ---------- Talking to the server ----------
 // Send one HTTP request and return the "data" part, or throw an error with the server's message.
 async function api(method, url, body) {
+  const startToken = token; // to see if the user logged out while we were waiting
   const options = { method, headers: {} };
   if (token) options.headers.Authorization = 'Bearer ' + token;
   if (body) {
@@ -26,9 +28,11 @@ async function api(method, url, body) {
   try {
     res = await fetch(url, options);
   } catch {
+    if (token !== startToken) throw OLD_ANSWER;
     throw new Error('Cannot reach the server. Run "npm start" in server_src and open http://127.0.0.1:3000');
   }
   const json = await res.json();
+  if (token !== startToken) throw OLD_ANSWER; // before the 401 check: it must not log out the next user
   if (res.status === 401 && token) showLogin(); // the server restarted and forgot our token
   if (!json.success) throw new Error(json.error);
   return json.data;
@@ -47,7 +51,7 @@ async function run(action) {
   try {
     await action();
   } catch (err) {
-    showMessage(err.message, true);
+    if (err !== OLD_ANSWER) showMessage(err.message, true);
   }
 }
 
@@ -76,7 +80,15 @@ function shortDate(date) {
 // ---------- Login / register / logout ----------
 function showLogin() {
   token = null;
-  resetForm(); // the next user must not see what this user was typing
+  // The next user must not see anything of this user.
+  resetForm();
+  currentExpenses = [];
+  currentBudget = null;
+  lastData = '';
+  $('expenseRows').innerHTML = '';
+  $('spent').textContent = '';
+  $('budgetText').textContent = '';
+  $('budgetBar').style.width = '0';
   $('budgetForm').hidden = true;
   $('logBox').hidden = true;
   $('appBox').hidden = true;
@@ -108,11 +120,9 @@ $('registerBtn').onclick = () =>
 $('logoutBtn').onclick = () =>
   run(async () => {
     log('LOGOUT');
-    try {
-      await api('POST', '/api/auth/logout');
-    } finally {
-      showLogin(); // always go back to the login screen, even if the server is down
-    }
+    const request = api('POST', '/api/auth/logout'); // sent with the old token
+    showLogin(); // do not wait for the answer: the server may be down
+    await request;
   });
 
 // ---------- Load and show data for the selected month ----------
@@ -142,6 +152,7 @@ setInterval(async () => {
     if (offline) showMessage(''); // the server is back
     offline = false;
   } catch (err) {
+    if (err === OLD_ANSWER) return;
     offline = true;
     showMessage(err.message, true);
   }
@@ -175,7 +186,10 @@ function showExpenses(expenses) {
     .join('') || '<li class="details">No expenses this month yet</li>';
 }
 
-$('month').onchange = () => run(loadAll);
+$('month').onchange = () => {
+  $('budgetForm').hidden = true; // it was opened for the other month
+  run(loadAll);
+};
 
 // ---------- Budget ----------
 $('editBudgetBtn').onclick = () => {
@@ -243,7 +257,8 @@ $('expenseForm').onsubmit = async (e) => {
       date: $('date').value,
       items: readItems(),
     };
-    const before = currentBudget.spent;
+    const isAdd = !editingId; // resetForm() clears editingId
+    const before = currentBudget?.spent;
     const sameMonth = $('month').value === body.date.slice(0, 7);
     let saved;
     if (editingId) {
@@ -253,22 +268,25 @@ $('expenseForm').onsubmit = async (e) => {
       saved = await api('POST', '/api/expenses', body);
       log('ADD_EXPENSE', 'id=' + saved.id, saved.total + ' NTD', saved.category);
     }
-    $('month').value = saved.date.slice(0, 7); // show the month of this expense, so the user sees it in the list
+    resetForm(); // it is saved: if loadAll() fails, saving again must not make a duplicate
+    const savedMonth = saved.date.slice(0, 7);
+    if ($('month').value !== savedMonth) $('budgetForm').hidden = true; // it was opened for the other month
+    $('month').value = savedMonth; // show the month of this expense, so the user sees it in the list
     await loadAll();
-    if (!editingId && sameMonth) checkBudgetAlert(before, currentBudget);
-    resetForm();
+    if (isAdd && sameMonth) checkBudgetAlert(before, currentBudget);
   });
   $('saveBtn').disabled = false;
 };
 
 // Show a desktop notification when this expense made spending reach 80% of the budget, or go over the budget.
 // "before" is the amount spent before this expense. We compare amounts, because percentUsed is rounded.
+// We do not use budget * 0.8, because 3 * 0.8 is 2.4000000000000004 in JavaScript.
 function checkBudgetAlert(before, { spent, budget }) {
   if (!isElectron || !budget) return;
   const text = `You spent ${spent} of ${budget} NTD.`;
   if (before <= budget && spent > budget) {
     window.electronAPI.notifyBudget('SnapSave: over budget!', text);
-  } else if (before < budget * 0.8 && spent >= budget * 0.8) {
+  } else if (before * 100 < budget * 80 && spent * 100 >= budget * 80) {
     window.electronAPI.notifyBudget('SnapSave: 80% of budget used', text);
   }
 }

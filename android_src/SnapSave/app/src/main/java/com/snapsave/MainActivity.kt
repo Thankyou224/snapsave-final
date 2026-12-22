@@ -80,15 +80,17 @@ class MainActivity : Activity() {
     // ---------- Helpers ----------
     // Android does not allow network calls on the main thread, and views may only be changed on the main thread.
     // So: run work() on a new thread, then give its result to done() on the main thread.
-    // always() runs in both cases, success or error.
+    // always() runs in every case: success, error or late answer.
     private fun <T> background(work: () -> T, always: () -> Unit = {}, done: (T) -> Unit) {
+        val startToken = Api.token // to see if the user logged out while we were waiting
         thread {
             val result = runCatching(work) // holds the value, or the exception if work() failed
             runOnUiThread {
+                always()
+                if (Api.token != startToken) return@runOnUiThread // late answer for the old user: ignore it
                 val error = result.exceptionOrNull()
                 val offline = error != null && error !is ApiError // no answer from the server at all
                 ui.offlineText.visibility = if (offline) View.VISIBLE else View.GONE
-                always()
                 if (error == null) done(result.getOrThrow())
                 if (error is ApiError) {
                     Toast.makeText(this, error.message, Toast.LENGTH_LONG).show()
@@ -111,7 +113,14 @@ class MainActivity : Activity() {
     // ---------- Login / logout ----------
     private fun showLogin() {
         Api.token = ""
+        // The next user must not see anything of this user.
         resetForm()
+        lastData = ""
+        budget = 0.0
+        ui.expenseRows.removeAllViews()
+        ui.spent.text = ""
+        ui.budgetText.text = ""
+        ui.budgetBar.progress = 0
         ui.appBox.visibility = View.GONE
         ui.loginBox.visibility = View.VISIBLE
     }
@@ -143,8 +152,9 @@ class MainActivity : Activity() {
     }
 
     private fun logout() {
-        // always: go back to the login screen even if the server is down
-        background({ Api.call("POST", "/api/auth/logout") }, always = { showLogin() }) {}
+        val token = Api.token // showLogin() clears it
+        background({ Api.call("POST", "/api/auth/logout", token = token) }) {}
+        showLogin() // do not wait for the answer: the server may be down
     }
 
     // ---------- Load and show one month ----------

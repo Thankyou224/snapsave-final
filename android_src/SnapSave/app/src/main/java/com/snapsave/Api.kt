@@ -15,7 +15,7 @@ object Api {
     var token = "" // from /api/auth/login, sent with every request. Empty = not logged in.
 
     // Send one request and return the whole JSON answer: { success, data }.
-    fun call(method: String, path: String, body: JSONObject? = null): JSONObject {
+    fun call(method: String, path: String, body: JSONObject? = null, token: String = Api.token): JSONObject {
         val connection = URL(SERVER + path).openConnection() as HttpURLConnection
         connection.requestMethod = method
         connection.connectTimeout = 3000
