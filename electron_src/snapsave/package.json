@@ -1,0 +1,13 @@
+{
+  "name": "snapsave-electron",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SnapSave desktop client",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^45.6.1"
+  }
+}

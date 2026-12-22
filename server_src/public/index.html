@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnapSave</title>
+  <style>
+    /* ---------- Colors and basics ---------- */
+    :root {
+      --page: #f5f1e8; --pill: #f0eadf; --brown: #845a30; --gold: #d9b57e;
+      --dark: #1d1b16; --gray: #736d61; --line: #e6e0d3; --field: #fbfaf6;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; } /* make sure "hidden" always hides, even on grid/flex boxes */
+    body { margin: 0; background: var(--page); color: var(--dark); font: 16px Inter, system-ui, sans-serif; }
+    h1 { font-size: 26px; margin: 0; }
+    h2 { font-size: 14px; margin: 0; color: var(--gray); text-transform: uppercase; letter-spacing: 1.5px; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 24px 20px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    :focus-visible, .pill:focus-within { outline: 2px solid var(--brown); outline-offset: 2px; }
+
+    /* ---------- Cards: form on the left, month + list on the right ---------- */
+    .card { background: white; border-radius: 24px; padding: 24px; }
+    .grid {
+      display: grid; gap: 20px 24px; margin-top: 24px; align-items: start;
+      grid-template: "form month" auto "form list" 1fr / 5fr 6fr;
+    }
+    #expenseForm { grid-area: form; }
+    #monthCard { grid-area: month; }
+    #listCard { grid-area: list; }
+    @media (max-width: 760px) { /* small window: one column, month total first */
+      .grid { grid-template: "month" "form" "list" / 100%; }
+    }
+
+    /* ---------- Buttons and inputs ---------- */
+    button, input, select { font: inherit; color: inherit; }
+    button { border: none; background: none; cursor: pointer; }
+    .pill {
+      position: relative; display: inline-block; padding: 8px 16px; border-radius: 20px;
+      background: var(--pill); color: var(--brown); font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .link { padding: 4px; white-space: nowrap; color: var(--brown); font-size: 15px; font-weight: 600; }
+    .main { width: 100%; padding: 16px; border-radius: 14px; background: var(--dark); color: white; font-weight: 600; }
+    .field { width: 100%; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--field); }
+
+    /* ---------- Login ---------- */
+    #loginBox { max-width: 380px; margin: 60px auto; }
+    #loginForm, #expenseForm { display: flex; flex-direction: column; gap: 10px; }
+    #loginForm { margin-top: 16px; }
+
+    /* ---------- Add expense form ---------- */
+    #items { display: flex; flex-direction: column; gap: 10px; }
+    .item { display: grid; grid-template-columns: 1fr 100px auto; gap: 10px; }
+    #addItemBtn { align-self: start; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .chips .pill:has(:checked) { background: var(--brown); color: white; }
+    .pill input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } /* invisible, but still clickable */
+
+    /* ---------- This month ---------- */
+    #monthCard { background: var(--dark); color: white; }
+    #monthCard h2, #monthCard .link { color: var(--gold); }
+    #month { border: none; background: var(--dark); color: #b9b3a6; text-align: right; }
+    #spent { font-size: 44px; font-weight: 700; margin: 14px 0; overflow-wrap: anywhere; }
+    .bar { height: 7px; border-radius: 4px; background: #3d3a32; overflow: hidden; }
+    #budgetBar { height: 100%; background: var(--gold); }
+    #budgetBar.over { background: #e5705c; } /* red when over budget */
+    #budgetText { color: #b9b3a6; }
+    #monthCard .row:nth-of-type(n+2) { margin-top: 8px; }
+    #budgetForm { display: flex; gap: 10px; margin-top: 8px; }
+    #budgetForm .field { color: var(--dark); }
+
+    /* ---------- Expense list ---------- */
+    #expenseRows { list-style: none; margin: 14px 0 0; padding: 0; }
+    #expenseRows li { padding: 14px 0; border-top: 1px solid var(--line); }
+    #expenseRows .row { align-items: baseline; }
+    #expenseRows b { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+    #expenseRows .details { color: var(--gray); font-size: 15px; overflow-wrap: anywhere; }
+
+    /* ---------- Messages and log ---------- */
+    #message { padding: 12px 16px; border-radius: 14px; margin-bottom: 16px; background: #e8efdc; color: #3f5a24; }
+    #message.error { background: #fbe4de; color: #a13a26; }
+    #logBox { margin-top: 20px; }
+    pre { max-height: 240px; overflow: auto; font-size: 14px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Message bar for errors and info (filled by showMessage() in app.js) -->
+    <div id="message" role="status" hidden></div>
+
+    <!-- 1. Login / register (shown when not logged in) -->
+    <section id="loginBox" class="card">
+      <h1>SnapSave</h1>
+      <form id="loginForm">
+        <input class="field" id="username" placeholder="Username" aria-label="Username" autocomplete="username" required>
+        <input class="field" id="password" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
+        <button class="main">Log in</button>
+        <button class="link" type="button" id="registerBtn">Create account</button>
+      </form>
+    </section>
+
+    <!-- 2. Main app (shown after login) -->
+    <div id="appBox" hidden>
+      <header class="row">
+        <h1>SnapSave</h1>
+        <div>
+          <button id="exportBtn" class="pill electron-only" hidden>Export CSV</button>
+          <button id="viewLogBtn" class="pill electron-only" hidden>View log</button>
+          <button id="logoutBtn" class="pill">Log out</button>
+        </div>
+      </header>
+
+      <div class="grid">
+        <form id="expenseForm" class="card">
+          <div class="row">
+            <h2 id="formTitle">Add expense</h2>
+            <label class="pill"><span id="dateText"></span><input id="date" type="date" aria-label="Date" required></label>
+          </div>
+          <input class="field" id="store" placeholder="Store" aria-label="Store" required>
+          <div id="items"></div> <!-- item rows are added by addItemRow() -->
+          <button class="link" type="button" id="addItemBtn">+ Add item</button>
+          <div class="chips">
+            <label class="pill"><input type="radio" name="category" value="Food" checked>Food</label>
+            <label class="pill"><input type="radio" name="category" value="Drinks">Drinks</label>
+            <label class="pill"><input type="radio" name="category" value="Transport">Transport</label>
+            <label class="pill"><input type="radio" name="category" value="Groceries">Groceries</label>
+            <label class="pill"><input type="radio" name="category" value="Shopping">Shopping</label>
+            <label class="pill"><input type="radio" name="category" value="Other">Other</label>
+          </div>
+          <button class="main" id="saveBtn"></button>
+          <button class="link" type="button" id="cancelEditBtn" hidden>Cancel</button>
+        </form>
+
+        <section id="monthCard" class="card">
+          <div class="row"><h2>This month</h2><select id="month" aria-label="Month"></select></div>
+          <div id="spent"></div>
+          <div class="bar"><div id="budgetBar"></div></div>
+          <div class="row"><span id="budgetText"></span><button class="link" id="editBudgetBtn">Set budget</button></div>
+          <form id="budgetForm" hidden>
+            <input class="field" id="budgetAmount" type="number" min="0" step="0.01" placeholder="Monthly budget" aria-label="Monthly budget" required>
+            <button class="pill">Save</button>
+          </form>
+        </section>
+
+        <section id="listCard" class="card">
+          <h2>Expenses</h2>
+          <ul id="expenseRows"></ul>
+        </section>
+      </div>
+
+      <section id="logBox" class="card" hidden>
+        <h2>Action log</h2>
+        <pre id="logText"></pre>
+      </section>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

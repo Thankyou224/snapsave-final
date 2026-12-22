@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same colors as the web page -->
+<resources>
+    <color name="page">#F5F1E8</color>
+    <color name="pill">#F0EADF</color>
+    <color name="brown">#845A30</color>
+    <color name="gold">#D9B57E</color>
+    <color name="dark">#1D1B16</color>
+    <color name="gray">#736D61</color>
+    <color name="light_gray">#B9B3A6</color>
+    <color name="line">#E6E0D3</color>
+    <color name="field">#FBFAF6</color>
+    <color name="red">#E5705C</color>
+    <color name="white">#FFFFFF</color>
+</resources>

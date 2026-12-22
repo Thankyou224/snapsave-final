@@ -1,0 +1,21 @@
+# Node
+node_modules/
+
+# Server data (made when the server runs, holds passwords)
+server_src/data.json
+server_src/uploads/
+
+# Android Studio
+build/
+.gradle/
+.idea/
+.kotlin/
+local.properties
+*.iml
+*.apk
+*.aab
+
+# Other
+dist/
+*.log
+.DS_Store
