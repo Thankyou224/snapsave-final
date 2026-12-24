@@ -49,6 +49,7 @@ These libraries are downloaded by the build, so the first build needs an interne
 - **Express 5**: the web server (`npm install` in `server_src`)
 - **Electron 45**: the desktop window (`npm install` in `electron_src/snapsave`)
 - **Gradle 9.6 and the Android Gradle Plugin 9.1**: build the Android app (downloaded by Android Studio)
+- **JDK 25**: runs Gradle. If it is missing, Gradle downloads it by itself on the first build
 
 ## How to Build & Run
 
@@ -122,6 +123,8 @@ It checks every endpoint and prints 25 `PASS` lines. It adds one test user to `d
 README.md
 docs/
   SPECIFICATIONS.md         functions, architecture and API
+  snapsave-slides.pdf       presentation slides
+  video-thumbnail.png       picture for the video link above
 server_src/
   server.js                 REST API, and serves the web page
   public/index.html         the web page (also shown inside Electron)

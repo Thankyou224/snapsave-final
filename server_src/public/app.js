@@ -113,7 +113,9 @@ $('loginForm').onsubmit = (e) => {
 
 $('registerBtn').onclick = () =>
   run(async () => {
-    await api('POST', '/api/auth/register', { username: $('username').value, password: $('password').value });
+    const data = await api('POST', '/api/auth/register', { username: $('username').value, password: $('password').value });
+    username = data.username; // log() writes this name
+    log('REGISTER');
     await login(); // log in right after registering
   });
 
@@ -201,7 +203,8 @@ $('editBudgetBtn').onclick = () => {
 $('budgetForm').onsubmit = (e) => {
   e.preventDefault();
   run(async () => {
-    await api('PUT', '/api/budget', { month: $('month').value, amount: Number($('budgetAmount').value) });
+    const saved = await api('PUT', '/api/budget', { month: $('month').value, amount: Number($('budgetAmount').value) });
+    log('SET_BUDGET', 'month=' + saved.month, saved.budget + ' NTD');
     $('budgetForm').hidden = true;
     await loadAll();
   });
