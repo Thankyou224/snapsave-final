@@ -4,8 +4,7 @@ Term project for Network Programming (115netprg). One server, three clients: **w
 
 ## Presentation Video
 
-<!-- TODO: replace VIDEO_ID with the real link, and docs/video-thumbnail.png with a real thumbnail -->
-[![Watch the SnapSave presentation video](docs/video-thumbnail.png)](https://youtu.be/VIDEO_ID)
+[![Watch the SnapSave presentation video](docs/video-thumbnail.png)](https://youtu.be/HmyQ_r84uXc)
 
 ## Project Overview
 
