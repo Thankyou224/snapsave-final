@@ -37,7 +37,7 @@ The server listens on `127.0.0.1` only. Inside the Android emulator, `127.0.0.1`
 | F7 | Set a monthly budget and show how much is left | ✓ | ✓ | ✓ |
 | F8 | Show changes made in the other clients within about 2 seconds | ✓ | ✓ | ✓ |
 | F9 | Export the month to a CSV file | | ✓ | |
-| F10 | Write each login, logout, add, edit, delete and export to a log file on the computer, and show it | | ✓ | |
+| F10 | Write each register, login, logout, add, edit, delete, set budget and export to a log file on the computer, and show it | | ✓ | |
 | F11 | Desktop notification when an added expense makes the month reach 80% of the budget, or go over the budget | | ✓ | |
 
 Rules:
@@ -201,7 +201,7 @@ app.js  ->  window.electronAPI (preload.js)  ->  ipcRenderer.invoke  ->  ipcMain
 | Channel | Started by | What the main process does |
 |---|---|---|
 | `file:exportCsv` | Export CSV button | Opens a save dialog and writes the month to a CSV file |
-| `log:write` | Every login, logout, add, edit, delete and export | Adds one line to `snapsave-log.txt` |
+| `log:write` | Every register, login, logout, add, edit, delete, set budget and export | Adds one line to `snapsave-log.txt` |
 | `log:read` | View log button | Returns the text of the log file |
 | `notify:budget` | Adding an expense that makes the amount spent reach 80% of the budget, or go over the budget | Shows a desktop notification |
 
