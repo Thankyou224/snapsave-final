@@ -17,8 +17,8 @@ flowchart LR
 
 | Part | Technology | Source |
 |---|---|---|
-| Server | Node.js 24, Express 5 | `server_src/server.js` |
-| Browser client | HTML, CSS, plain JavaScript, served by the server | `server_src/public/` |
+| Server | Node.js 24, Express 5 | `server_src/snapsave/server.js` |
+| Browser client | HTML, CSS, plain JavaScript, served by the server | `server_src/snapsave/public/` |
 | Electron client | Electron 45, loads the same page from the server | `electron_src/snapsave/` |
 | Android client | Kotlin with Android views, `HttpURLConnection`, no extra libraries | `android_src/SnapSave/` |
 
@@ -217,7 +217,7 @@ CSV columns: `id, date, store, category, items, total`. All items of an expense 
 
 ## 6. Data storage
 
-All data is in one file, `server_src/data.json`. The server reads it at the start and writes it again after every change. If the file is missing, the server creates it. It is not in the repository, because it holds passwords.
+All data is in one file, `server_src/snapsave/data.json`. The server reads it at the start and writes it again after every change. If the file is missing, the server creates it. It is not in the repository, because it holds passwords.
 
 | List | Fields |
 |---|---|

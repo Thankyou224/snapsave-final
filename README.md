@@ -45,7 +45,7 @@ No other tools are needed: no database, no external API and no accounts. If SDK 
 
 These libraries are downloaded by the build, so the first build needs an internet connection:
 
-- **Express 5**: the web server (`npm install` in `server_src`)
+- **Express 5**: the web server (`npm install` in `server_src/snapsave`)
 - **Electron 45**: the desktop window (`npm install` in `electron_src/snapsave`)
 - **Gradle 9.6 and the Android Gradle Plugin 9.1**: build the Android app (downloaded by Android Studio)
 - **JDK 25**: runs Gradle. If it is missing, Gradle downloads it by itself on the first build
@@ -57,12 +57,12 @@ Start the server first and keep it running. All clients need it.
 ### 1. Server
 
 ```bash
-cd server_src
+cd server_src/snapsave
 npm install
 npm start
 ```
 
-It prints `SnapSave server running at http://127.0.0.1:3000`. The data file `server_src/data.json` is created on the first start. Port 3000 must be free.
+It prints `SnapSave server running at http://127.0.0.1:3000`. The data file `server_src/snapsave/data.json` is created on the first start. Port 3000 must be free.
 
 ### 2. Browser client
 
@@ -100,7 +100,7 @@ The app connects to `http://10.0.2.2:3000`. Inside the emulator, this address me
 With the server running, in macOS, Linux or Git Bash:
 
 ```bash
-cd server_src
+cd server_src/snapsave
 bash test-api.sh
 ```
 
@@ -114,7 +114,7 @@ It checks every endpoint and prints 25 `PASS` lines. It adds one test user to `d
 | All clients are back at the login screen | The server was restarted. Log in again; the data is still there. |
 | `EADDRINUSE` when starting the server | Another program uses port 3000. Close it and start again. |
 | Android Studio shows "Add Configuration" and no Run button | Open the folder `android_src/SnapSave`, not the repository. |
-| Start again with no data | Stop the server, delete `server_src/data.json`, and start the server. |
+| Start again with no data | Stop the server, delete `server_src/snapsave/data.json`, and start the server. |
 
 ## Folder Structure
 
@@ -124,7 +124,7 @@ docs/
   SPECIFICATIONS.md         functions, architecture and API
   snapsave-slides.pdf       presentation slides
   video-thumbnail.png       picture for the video link above
-server_src/
+server_src/snapsave/
   server.js                 REST API, and serves the web page
   public/index.html         the web page (also shown inside Electron)
   public/app.js             the code of the web page

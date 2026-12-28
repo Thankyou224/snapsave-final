@@ -29,7 +29,7 @@ async function api(method, url, body) {
     res = await fetch(url, options);
   } catch {
     if (token !== startToken) throw OLD_ANSWER;
-    throw new Error('Cannot reach the server. Run "npm start" in server_src and open http://127.0.0.1:3000');
+    throw new Error('Cannot reach the server. Run "npm start" in server_src/snapsave and open http://127.0.0.1:3000');
   }
   const json = await res.json();
   if (token !== startToken) throw OLD_ANSWER; // before the 401 check: it must not log out the next user

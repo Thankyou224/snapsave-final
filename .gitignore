@@ -2,8 +2,8 @@
 node_modules/
 
 # Server data (made when the server runs, holds passwords)
-server_src/data.json
-server_src/uploads/
+server_src/snapsave/data.json
+server_src/snapsave/uploads/
 
 # Android Studio
 build/

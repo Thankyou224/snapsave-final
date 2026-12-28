@@ -23,7 +23,7 @@ function createWindow() {
 function loadApp(win) {
   win.loadURL(SERVER_URL).catch(() => {
     win.loadURL('data:text/html,<h2 style="font-family:sans-serif">Waiting for the server at ' + SERVER_URL +
-      '...<br>Run <code>npm start</code> in server_src.</h2>');
+      '...<br>Run <code>npm start</code> in server_src/snapsave.</h2>');
     setTimeout(() => loadApp(win), 2000);
   });
 }
